@@ -1,314 +1,363 @@
-<html>
+<!doctype html>
+<html lang="ru">
 <head>
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Synthesizer</title>
-<style type="text/css">
-form{
-padding:0;
-margin:0;
-user-select:none;
+<style>
+:root {
+  --bg: #0f172a;
+  --panel: #111827;
+  --panel-2: #1f2937;
+  --text: #e5e7eb;
+  --muted: #9ca3af;
+  --accent: #38bdf8;
+  --accent-2: #22d3ee;
 }
-input[type="range"]{
-appearance:none;
-border:1px solid black;
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  color: var(--text);
+  background: radial-gradient(circle at top right, #1d4ed8 0%, var(--bg) 45%), var(--bg);
+  padding: 28px 16px;
 }
-input[type="range"]::-webkit-slider-thumb{
-cursor:pointer;
-appearance:none;
-border:0.5px solid black;
-background:black;
-width:30px;
-height:15px;	
-box-shadow:-2px 0px 2px 0px white inset,2px 0px 2px 0px white inset;
+h1 {
+  margin: 0 0 20px;
+  text-align: center;
+  letter-spacing: 0.03em;
 }
-.synthBox{
-background:orange;
-border: 0.25px solid black;
-width:340px;
-height:415px;
-box-shadow:2px 2px 4px 0px black;
-user-select:none;
+.layout {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(320px, 380px) 1fr;
 }
-.infoBox{
-position:absolute;
-padding-left:5px;
-border:0.25px solid black;
-width:450px;
-height:50px;
-box-shadow:2px 2px 4px 0px black;
-top:68px;
-left:360px;
-user-select:none;
+.card {
+  background: linear-gradient(160deg, rgba(31, 41, 55, 0.95), rgba(17, 24, 39, 0.95));
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 16px;
+  box-shadow: 0 18px 30px rgba(2, 6, 23, 0.45);
 }
-canvas{
-border:0.25px solid black;
-position:absolute;
-top:130px;
-left:360px;
-box-shadow:2px 2px 4px 0px black;
+.synthBox { padding: 14px 14px 16px; }
+form { margin: 0; user-select: none; }
+.section {
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+.section:last-of-type { border-bottom: 0; margin-bottom: 8px; }
+.section h2 {
+  font-size: 14px;
+  margin: 0 0 8px;
+  color: var(--accent-2);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.control {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+  margin-bottom: 8px;
+  align-items: center;
+}
+.control label { font-size: 13px; color: #d1d5db; }
+.value {
+  min-width: 54px;
+  text-align: right;
+  font-size: 12px;
+  color: var(--muted);
+}
+input[type="range"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: #334155;
+  outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #e0f2fe;
+  cursor: pointer;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #e0f2fe;
+  cursor: pointer;
+}
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+button {
+  border: 1px solid rgba(125, 211, 252, 0.4);
+  background: rgba(56, 189, 248, 0.15);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+button:hover { background: rgba(56, 189, 248, 0.28); }
+button:focus-visible,
+input[type="range"]:focus-visible {
+  outline: 2px solid rgba(125, 211, 252, 0.85);
+  outline-offset: 2px;
+}
+.infoBox { padding: 12px 14px; font-size: 14px; color: #bfdbfe; }
+.visualWrap { padding: 12px; display: flex; align-items: center; justify-content: center; }
+.mt12 { margin-top: 12px; }
+canvas {
+  width: 100%;
+  max-width: 720px;
+  height: 360px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: #020617;
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
 }
 </style>
 </head>
 <body>
-<h1 align="center">Синтезатор</h1>
-<div class="synthBox">
-<table border="0">
-<form name="forma">
-<tr>
-<td>Общая громкость</td>
-<td><input type="range" id="vol" min="0" max="1", step="0.01"></td>
-</tr>
-<tr>
-<td><b>Генератор<b></td>
-</tr>
-<tr>
-<td>Форма волны</td>
-<td><input type="range" id="wave" min="0" max="3" step="1" value="0" onchange="g1.value=waves[wave.value]"><td>
-<td><output name="g1">sine</output></td>
-</tr>
-<td>Расстройка</td>
-<td><input type="range" id="detune" min="0" max="100" step="1" value="0"><td>
-</tr>
-<tr>
-<td><b>Огибающая<b></td>
-</tr>
-<tr>
-<td>Атака</td>
-<td><input type="range" id="attack" min="0" max="1" step="0.01" value="0"></td>
-</tr>
-<tr>
-<td>Спад</td>
-<td><input type="range" id="decay" min="0" max="1" step="0.01" value="0"></td>
-</tr>
-<tr>
-<td>Поддержка</td>
-<td><input type="range" id="sustain" min="0" max="1" step="0.01" value="1"></td>
-</tr>
-<tr>
-<td>Затухание(wip)</td>
-<td><input type="range" id="release" min="0" max="1" step="0.01" value="0"></td>
-</tr>
-<tr>
-<td><b>Фильтр<b></td>
-</tr>
-<tr>
-<td>Частота среза</td>
-<td><input type="range" id="fFreq" min="0" max="10000" step="0.01" value="10000"></td>
-</tr>
-<tr>
-<td>Резонанс</td>
-<td><input type="range" id="fRes" min="0.0001" max="50" step="0.01" value="0.0001"></td>
-</tr>
-<tr>
-<td><b>Задержка<b></td>
-</tr>
-<tr>
-<td>Время задержки</td>
-<td><input type="range" id="dTime1" min="0" max="1" step="0.01" value="0"></td>
-</tr>
-<tr>
-<td>Громкость</td>
-<td><input type="range" id="dvol1" min="0" max="1" step="0.01" value="0"></td>
-</tr>
-<tr>
-<td>Обратная связь</td>
-<td><input type="range" id="dfbk1" min="0" max="1" step="0.01" value="0"></td>
-</tr>
-<tr>
-<td></td>
-<td><input type="button" id="-oct" value="-октава" onclick="octMinusShift();">
-<input type="button" id="+oct" value="+октава" onclick="octPlusShift();"></td>
-</tr>
-</form>
-</table>
-</div>
-<div class="infoBox">Для игры на синтезаторе используйте Z S X D C V G B H N J M ,<br>Q 2 W 3 E R 5 T 6 Y 7 U I</div>
-<canvas id="canvas" width="455" height="352"></canvas>
-<script language="JavaScript">
-let octaveShift=0;
-let noteFreq=[
-130.82,
-138.59,
-146.83,
-155.57,
-164.82,
-174.62,
-185.00,
-196.00,
-207.65,
-220.00,
-233.08,
-246.94,
-261.64,
-130.82*2,
-138.59*2,
-146.83*2,
-155.57*2,
-164.82*2,
-174.62*2,
-185.00*2,
-196.00*2,
-207.65*2,
-220.00*2,
-233.08*2,
-246.94*2,
-261.64*2
-];
-let keys=[
-"KeyZ",
-"KeyS",
-"KeyX",
-"KeyD",
-"KeyC",
-"KeyV",
-"KeyG",
-"KeyB",
-"KeyH",
-"KeyN",
-"KeyJ",
-"KeyM",
-"Comma",
-"KeyQ",
-"Digit2",
-"KeyW",
-"Digit3",
-"KeyE",
-"KeyR",
-"Digit5",
-"KeyT",
-"Digit6",
-"KeyY",
-"Digit7",
-"KeyU",
-"KeyI"
-];
-let waves=[
-"sine",
-"triangle",
-"square",
-"sawtooth",
-];
-/*function checkKey(k){
-let n=12
-for(i=0;i<=n;i++)
-if(keys[i]==k){
-break;
-return i;
-}
-else if(n>=12)return -1;
-}*/
-const actx=new (AudioContext || webkitAudioContext)();
-const canvas=document.getElementById("canvas");
-const ctx=canvas.getContext("2d");
-const oscillators1={},oscillators2={};
-const pressedKeys={};
-const analyser=actx.createAnalyser();;
-let vca1={};
-setInterval(()=>draw(),50);
-function octMinusShift(){
-if(octaveShift>=0){
-octaveShift--;
-for(i=0;i<noteFreq.length;i++)
-noteFreq[i]/=2;
-}
-else return;
-}
-function octPlusShift(){
-if(octaveShift<=1){
-octaveShift++;
-for(i=0;i<noteFreq.length;i++)
-noteFreq[i]*=2;
-}
-else return;
-}
-function noteOn(key){
-if(key.repeat==false){
-vca1=actx.createGain();
-vol1=actx.createGain();
-delayVol1=actx.createGain();
-delayFbk1=actx.createGain();
-vcf1=actx.createBiquadFilter();
-delay1=actx.createDelay(5);
-osc1=actx.createOscillator();
-osc2=actx.createOscillator();
-oscillators1[key.code]=osc1;
-oscillators2[key.code]=osc2;
-console.log(oscillators1);
-waveindex=Number(document.forma.wave.value);
-osc1.type=waves[waveindex];
-osc2.type=waves[waveindex];
-vca1.gain.value=0;
-vol1.gain.value=document.forma.vol.value;
-delayVol1.gain.value=document.forma.dvol1.value;
-delayFbk1.gain.value=document.forma.dfbk1.value;
-delay1.delayTime.value=document.forma.dTime1.value;
-vcf1.type="lowpass";
-vcf1.frequency.value=document.forma.fFreq.value;
-vcf1.Q.value=document.forma.fRes.value;
-osc1.connect(vca1);
-osc2.connect(vca1);
-vca1.connect(vcf1);
-vcf1.connect(vol1);
-vcf1.connect(delay1);
-delay1.connect(delayVol1);
-delayVol1.connect(vol1);
-delayVol1.connect(delayFbk1);
-delayFbk1.connect(delay1);
-vol1.connect(analyser);
-analyser.connect(actx.destination);
-vca1.gain.linearRampToValueAtTime(document.forma.vol.value,actx.currentTime + Number(document.forma.attack.value));
-vca1.gain.linearRampToValueAtTime(Number(document.forma.sustain.value),actx.currentTime + Number(document.forma.decay.value));
-vcf1.frequency.linearRampToValueAtTime(document.forma.fFreq.value,actx.currentTime + Number(document.forma.attack.value));
-vcf1.frequency.linearRampToValueAtTime(Number(document.forma.fFreq.value),actx.currentTime + Number(document.forma.decay.value));
+<h1>Синтезатор</h1>
+<div class="layout">
+  <div class="synthBox card">
+    <form name="forma">
+      <section class="section">
+        <h2>Общее</h2>
+        <div class="control">
+          <label for="vol">Общая громкость</label>
+          <span class="value" data-value-for="vol"></span>
+          <input type="range" id="vol" min="0" max="1" step="0.01" value="0.6">
+        </div>
+      </section>
+      <section class="section">
+        <h2>Генератор</h2>
+        <div class="control">
+          <label for="wave">Форма волны</label>
+          <output class="value" name="g1">sine</output>
+          <input type="range" id="wave" min="0" max="3" step="1" value="0">
+        </div>
+        <div class="control">
+          <label for="detune">Расстройка</label>
+          <span class="value" data-value-for="detune"></span>
+          <input type="range" id="detune" min="0" max="100" step="1" value="0">
+        </div>
+      </section>
+      <section class="section">
+        <h2>Огибающая</h2>
+        <div class="control"><label for="attack">Атака</label><span class="value" data-value-for="attack"></span><input type="range" id="attack" min="0" max="1" step="0.01" value="0"></div>
+        <div class="control"><label for="decay">Спад</label><span class="value" data-value-for="decay"></span><input type="range" id="decay" min="0" max="1" step="0.01" value="0"></div>
+        <div class="control"><label for="sustain">Поддержка</label><span class="value" data-value-for="sustain"></span><input type="range" id="sustain" min="0" max="1" step="0.01" value="1"></div>
+        <div class="control"><label for="release">Затухание (WIP)</label><span class="value" data-value-for="release"></span><input type="range" id="release" min="0" max="1" step="0.01" value="0"></div>
+      </section>
+      <section class="section">
+        <h2>Фильтр</h2>
+        <div class="control"><label for="fFreq">Частота среза</label><span class="value" data-value-for="fFreq"></span><input type="range" id="fFreq" min="0" max="10000" step="1" value="10000"></div>
+        <div class="control"><label for="fRes">Резонанс</label><span class="value" data-value-for="fRes"></span><input type="range" id="fRes" min="0.0001" max="50" step="0.01" value="0.0001"></div>
+      </section>
+      <section class="section">
+        <h2>Задержка</h2>
+        <div class="control"><label for="dTime1">Время задержки</label><span class="value" data-value-for="dTime1"></span><input type="range" id="dTime1" min="0" max="1" step="0.01" value="0"></div>
+        <div class="control"><label for="dvol1">Громкость</label><span class="value" data-value-for="dvol1"></span><input type="range" id="dvol1" min="0" max="1" step="0.01" value="0"></div>
+        <div class="control"><label for="dfbk1">Обратная связь</label><span class="value" data-value-for="dfbk1"></span><input type="range" id="dfbk1" min="0" max="1" step="0.01" value="0"></div>
+      </section>
+      <div class="buttons">
+        <button type="button" id="-oct">- октава</button>
+        <button type="button" id="+oct">+ октава</button>
+      </div>
+    </form>
+  </div>
 
-for(i=0;i<=25;i++)
-if(keys[i]==key.code){
-osc1.frequency.value=noteFreq[i];
-osc2.frequency.value=noteFreq[i];
-osc2.detune.value=document.forma.detune.value;
-osc1.start();
-osc2.start();
-break;
+  <div>
+    <div class="infoBox card">Для игры используйте: Z S X D C V G B H N J M ,<br>Q 2 W 3 E R 5 T 6 Y 7 U I</div>
+    <div class="visualWrap card mt12">
+      <canvas id="canvas" width="820" height="360"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+let octaveShift = 0;
+let noteFreq = [
+130.82, 138.59, 146.83, 155.57, 164.82, 174.62, 185.00, 196.00, 207.65, 220.00, 233.08, 246.94, 261.64,
+130.82 * 2, 138.59 * 2, 146.83 * 2, 155.57 * 2, 164.82 * 2, 174.62 * 2, 185.00 * 2, 196.00 * 2, 207.65 * 2, 220.00 * 2, 233.08 * 2, 246.94 * 2, 261.64 * 2,
+];
+const keys = [
+"KeyZ", "KeyS", "KeyX", "KeyD", "KeyC", "KeyV", "KeyG", "KeyB", "KeyH", "KeyN", "KeyJ", "KeyM", "Comma",
+"KeyQ", "Digit2", "KeyW", "Digit3", "KeyE", "KeyR", "Digit5", "KeyT", "Digit6", "KeyY", "Digit7", "KeyU", "KeyI"
+];
+const waves = ["sine", "triangle", "square", "sawtooth"];
+
+const actx = new (window.AudioContext || window.webkitAudioContext)();
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const oscillators1 = {}, oscillators2 = {};
+const analyser = actx.createAnalyser();
+analyser.connect(actx.destination);
+
+let isDrawing = false;
+
+function ensureAudioContext() {
+  if (actx.state === "suspended") {
+    actx.resume();
+  }
 }
+
+function octMinusShift() {
+  if (octaveShift >= 0) {
+    octaveShift--;
+    for (let i = 0; i < noteFreq.length; i++) noteFreq[i] /= 2;
+  }
 }
-else return;
+
+function octPlusShift() {
+  if (octaveShift <= 1) {
+    octaveShift++;
+    for (let i = 0; i < noteFreq.length; i++) noteFreq[i] *= 2;
+  }
 }
-function noteOff(key){
-//vca1.gain.cancelScheduledValues(actx.currentTime);
-//vca1.gain.linearRampToValueAtTime(0.001,actx.currentTime + Number(document.forma.release.value));
-const osc1=oscillators1[key.code],osc2=oscillators2[key.code];
-osc1.stop();
-osc2.stop();
-delete oscillators1[key.code],oscillators2[key.code];
+
+function noteOn(key) {
+  if (key.repeat) return;
+  ensureAudioContext();
+
+  const vca1 = actx.createGain();
+  const vol1 = actx.createGain();
+  const delayVol1 = actx.createGain();
+  const delayFbk1 = actx.createGain();
+  const vcf1 = actx.createBiquadFilter();
+  const delay1 = actx.createDelay(5);
+  const osc1 = actx.createOscillator();
+  const osc2 = actx.createOscillator();
+
+  oscillators1[key.code] = osc1;
+  oscillators2[key.code] = osc2;
+
+  const waveindex = Number(document.forma.wave.value);
+  osc1.type = waves[waveindex];
+  osc2.type = waves[waveindex];
+
+  vca1.gain.value = 0;
+  vol1.gain.value = Number(document.forma.vol.value);
+  delayVol1.gain.value = Number(document.forma.dvol1.value);
+  delayFbk1.gain.value = Number(document.forma.dfbk1.value);
+  delay1.delayTime.value = Number(document.forma.dTime1.value);
+  vcf1.type = "lowpass";
+  vcf1.frequency.value = Number(document.forma.fFreq.value);
+  vcf1.Q.value = Number(document.forma.fRes.value);
+
+  osc1.connect(vca1);
+  osc2.connect(vca1);
+  vca1.connect(vcf1);
+  vcf1.connect(vol1);
+  vcf1.connect(delay1);
+  delay1.connect(delayVol1);
+  delayVol1.connect(vol1);
+  delayVol1.connect(delayFbk1);
+  delayFbk1.connect(delay1);
+  vol1.connect(analyser);
+
+  vca1.gain.linearRampToValueAtTime(Number(document.forma.vol.value), actx.currentTime + Number(document.forma.attack.value));
+  vca1.gain.linearRampToValueAtTime(Number(document.forma.sustain.value), actx.currentTime + Number(document.forma.decay.value));
+
+  vcf1.frequency.linearRampToValueAtTime(Number(document.forma.fFreq.value), actx.currentTime + Number(document.forma.attack.value));
+  vcf1.frequency.linearRampToValueAtTime(Number(document.forma.fFreq.value), actx.currentTime + Number(document.forma.decay.value));
+
+  for (let i = 0; i <= 25; i++) {
+    if (keys[i] === key.code) {
+      osc1.frequency.value = noteFreq[i];
+      osc2.frequency.value = noteFreq[i];
+      osc2.detune.value = Number(document.forma.detune.value);
+      osc1.start();
+      osc2.start();
+      break;
+    }
+  }
 }
-analyser.fftSize=2048;
-let bufferLength=analyser.frequencyBinCount;
-let dataArray=new Uint8Array(bufferLength);
-function draw(){
-analyser.getByteTimeDomainData(dataArray);
-ctx.clearRect(0,0,canvas.width,canvas.height);
-ctx.beginPath();
-ctx.lineWidth=3;
-let sliceWidth=canvas.width*1/bufferLength,x=0;
-for(i = 0; i < bufferLength; i++) {
-let v = dataArray[i] / 128.0;
-let y = v * canvas.height/2;
-if(i === 0) {
-ctx.moveTo(x, y);
-} 
-else{
-ctx.lineTo(x, y);
+
+function noteOff(key) {
+  const osc1 = oscillators1[key.code];
+  const osc2 = oscillators2[key.code];
+  if (!osc1 || !osc2) return;
+
+  osc1.stop();
+  osc2.stop();
+  delete oscillators1[key.code];
+  delete oscillators2[key.code];
 }
-x+=sliceWidth;
+
+analyser.fftSize = 2048;
+const bufferLength = analyser.frequencyBinCount;
+const dataArray = new Uint8Array(bufferLength);
+
+function draw() {
+  if (!isDrawing) return;
+  analyser.getByteTimeDomainData(dataArray);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.beginPath();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "#38bdf8";
+
+  const sliceWidth = canvas.width / bufferLength;
+  let x = 0;
+
+  for (let i = 0; i < bufferLength; i++) {
+    const v = dataArray[i] / 128.0;
+    const y = (v * canvas.height) / 2;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+    x += sliceWidth;
+  }
+
+  ctx.lineTo(canvas.width, canvas.height / 2);
+  ctx.stroke();
+  ctx.closePath();
+  requestAnimationFrame(draw);
 }
-ctx.lineTo(canvas.width, canvas.height/2);
-ctx.stroke();
-ctx.closePath();
-//requestAnimationFrame(draw);
+
+function startDrawing() {
+  if (isDrawing) return;
+  isDrawing = true;
+  requestAnimationFrame(draw);
 }
-document.addEventListener("keydown",noteOn);
-document.addEventListener("keyup",noteOff);
-draw();
+
+function setupControlLabels() {
+  document.querySelectorAll("input[type='range']").forEach((input) => {
+    const valueNode = document.querySelector(`[data-value-for='${input.id}']`);
+    const update = () => {
+      if (input.id === "wave") {
+        document.forma.g1.value = waves[Number(input.value)];
+      } else if (valueNode) {
+        valueNode.textContent = input.value;
+      }
+    };
+    input.addEventListener("input", update);
+    update();
+  });
+}
+
+document.getElementById("-oct").addEventListener("click", octMinusShift);
+document.getElementById("+oct").addEventListener("click", octPlusShift);
+document.addEventListener("pointerdown", ensureAudioContext, { once: true });
+document.addEventListener("keydown", noteOn);
+document.addEventListener("keyup", noteOff);
+setupControlLabels();
+startDrawing();
 </script>
 </body>
 </html>
